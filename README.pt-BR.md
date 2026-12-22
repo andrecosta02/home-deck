@@ -26,7 +26,7 @@ e dispara rotinas do Alexa via Voice Monkey. Escrito em TypeScript com o SDK ofi
 
 ## Instalação
 
-1. Baixe `com.andre.homedeck.streamDeckPlugin` (ou gere com `npm run build` e `npx streamdeck pack com.andre.homedeck.sdPlugin`).
+1. Baixe `com.andre.homedeck.streamDeckPlugin` na [última release](https://github.com/andrecosta02/home-deck/releases/latest) (ou gere com `npm run build` e `npx streamdeck pack com.andre.homedeck.sdPlugin`).
 2. Dê dois cliques no arquivo e confirme no Stream Deck.
 3. Arraste **Configurar** para uma tecla e informe: data center, Access ID, Access Secret
    (e o token do Voice Monkey, se usar). Use **Testar conexão**.
