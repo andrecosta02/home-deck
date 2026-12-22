@@ -40,6 +40,7 @@ const sets = {
   "group": [[31, 111, 58], "plus"],
   "dimmer": [[170, 120, 20], "ring"],
   "sensor": [[20, 100, 120], "dot"],
+  "infobar": [[40, 40, 40], "plus"],
 };
 for (const [name, [bg, glyph]] of Object.entries(sets)) {
   writeFileSync(join(OUT, `${name}.png`), png(name === "plugin" ? 256 : 72, bg, glyph));

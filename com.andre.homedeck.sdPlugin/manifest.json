@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.andre.homedeck",
   "Name": "Home Deck",
-  "Version": "0.2.1.0",
+  "Version": "0.3.0.0",
   "Author": "Andre",
   "Description": "Control Tuya devices and scenes, read sensors and trigger Voice Monkey routines.",
   "Icon": "imgs/plugin",
@@ -95,6 +95,21 @@
       "States": [
         {
           "Image": "imgs/sensor"
+        }
+      ]
+    },
+    {
+      "Name": "Info Bar",
+      "UUID": "com.andre.homedeck.infobar",
+      "Icon": "imgs/infobar",
+      "Tooltip": "Stream Deck Neo info bar: up to 3 blocks with API validity, sensor readings or device state.",
+      "Controllers": [
+        "Neo"
+      ],
+      "PropertyInspectorPath": "ui/infobar.html",
+      "States": [
+        {
+          "Image": "imgs/infobar"
         }
       ]
     },

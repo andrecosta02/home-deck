@@ -77,6 +77,10 @@ const D = {
   dimSteps: ["Steps (each tap goes up, then off)", "Etapas (cada toque sobe, depois desliga)"],
   dimUp: ["Increase (+)", "Aumentar (+)"],
   dimDown: ["Decrease (−)", "Diminuir (−)"],
+  slotNone: ["Empty", "Vazio"],
+  slotExpiry: ["API validity", "Validade da API"],
+  slotSensor: ["Sensor reading", "Leitura de sensor"],
+  slotDevice: ["Device on/off", "Dispositivo ligado/desligado"],
   errPrefix: ["Error: {e}", "Erro: {e}"],
   offlineTag: [" (offline)", " (offline)"],
 } as const satisfies Record<string, readonly [string, string]>;

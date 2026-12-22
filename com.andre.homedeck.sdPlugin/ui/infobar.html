@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head lang="en">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Block 1: shows" data-i18n-label="shows1">
+    <sdpi-select setting="slot1Type" datasource="getSlotType" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Sensor" data-i18n-label="sensor">
+    <sdpi-select setting="slot1Sensor" datasource="getSlotSensors" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Device" data-i18n-label="device">
+    <sdpi-select setting="slot1Device" datasource="getSlotDevices" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <hr />
+  <sdpi-item label="Block 2: shows" data-i18n-label="shows2">
+    <sdpi-select setting="slot2Type" datasource="getSlotType" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Sensor" data-i18n-label="sensor">
+    <sdpi-select setting="slot2Sensor" datasource="getSlotSensors" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Device" data-i18n-label="device">
+    <sdpi-select setting="slot2Device" datasource="getSlotDevices" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <hr />
+  <sdpi-item label="Block 3: shows" data-i18n-label="shows3">
+    <sdpi-select setting="slot3Type" datasource="getSlotType" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Sensor" data-i18n-label="sensor">
+    <sdpi-select setting="slot3Sensor" datasource="getSlotSensors" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Device" data-i18n-label="device">
+    <sdpi-select setting="slot3Device" datasource="getSlotDevices" loading="Loading..." data-i18n-loading="loading"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="infobarNote">Stream Deck Neo info bar (needs Stream Deck 7.6+). Pick what each block shows; leave Empty to hide it.</p>
+  </sdpi-item>
+  <script src="i18n.js"></script>
+</body>
+</html>

@@ -22,6 +22,7 @@
       dimNote: "Steps: with 5 steps each tap goes 20%, 40%… 100%, then off. Use two keys (+ and −) for the other modes.",
       colorOn: "On color", colorOff: "Off color", colorBg: "Background", resetColors: "Reset colors",
       colorNote: "Background is used by idle keys: scenes, Voice Monkey, sensors and gates. Text contrast adjusts automatically.",
+      shows1: "Block 1: shows", shows2: "Block 2: shows", shows3: "Block 3: shows", infobarNote: "Stream Deck Neo info bar (needs Stream Deck 7.6+). Pick what each block shows; leave Empty to hide it. Uses Sensor when \"Shows\" is Sensor reading, Device when it is Device on/off.",
       noPlugin: "Could not reach the plugin: ", saving: "Saving...", testing: "Testing...",
     },
     pt: {
@@ -45,6 +46,7 @@
       dimNote: "Etapas: com 5 etapas cada toque vai a 20%, 40%… 100% e depois desliga. Use duas teclas (+ e −) para os outros modos.",
       colorOn: "Cor de ligado", colorOff: "Cor de desligado", colorBg: "Cor de fundo", resetColors: "Restaurar cores",
       colorNote: "O fundo vale para teclas em repouso: cenas, Voice Monkey, sensores e portões. O contraste do texto se ajusta sozinho.",
+      shows1: "Bloco 1: mostra", shows2: "Bloco 2: mostra", shows3: "Bloco 3: mostra", infobarNote: "Barra de informações do Stream Deck Neo (exige Stream Deck 7.6+). Escolha o que cada bloco mostra; deixe Vazio para ocultar. Usa Sensor quando \"Mostra\" é Leitura de sensor, e Dispositivo quando é Dispositivo ligado/desligado.",
       noPlugin: "Não consegui falar com o plugin: ", saving: "Salvando...", testing: "Testando...",
     },
   };

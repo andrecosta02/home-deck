@@ -19,6 +19,7 @@ and triggers Alexa routines through Voice Monkey. Written in TypeScript with the
 - **Tuya sensor**: temperature, humidity, door open/closed or battery on a key.
 - **Tuya group**: one key turns several devices on/off (gates are never listed).
 - **Tuya dimmer**: brightness or color temperature in N steps per tap (then off), or + / − keys.
+- **Info Bar** (Stream Deck Neo, needs Stream Deck 7.6+): up to 3 blocks with API validity, sensor readings or device state.
 - **Languages**: English or Portuguese (Setup > Language, default follows Stream Deck).
 - **Setup**: an action that stores keys and the expiry date, with no terminal needed.
 - Selectable icons. Failures (no internet, offline device, expired API) are shown on the key.

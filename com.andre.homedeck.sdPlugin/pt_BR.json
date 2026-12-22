@@ -21,6 +21,10 @@
       "Name": "Sensor Tuya",
       "Tooltip": "Mostra temperatura, umidade, porta aberta/fechada ou bateria de um sensor Tuya."
     },
+    "com.andre.homedeck.infobar": {
+      "Name": "Barra de informações",
+      "Tooltip": "Barra de informações do Stream Deck Neo: até 3 blocos com validade da API, leitura de sensores ou estado de dispositivos."
+    },
     "com.andre.homedeck.scene": {
       "Name": "Cena Tuya",
       "Tooltip": "Dispara uma cena (Tap-to-Run) da Tuya, ex.: comando de um ventilador IR."

@@ -18,6 +18,10 @@ const LISTS: Record<string, () => Item[]> = {
     { label: t("humidity"), value: "humidity" }, { label: t("open") + " / " + t("closed"), value: "door" },
     { label: t("battery"), value: "battery" },
   ],
+  getSlotType: () => [
+    { label: t("slotNone"), value: "" }, { label: t("slotExpiry"), value: "expiry" },
+    { label: t("slotSensor"), value: "sensor" }, { label: t("slotDevice"), value: "device" },
+  ],
   getLanguages: () => [{ label: t("langAuto"), value: "auto" }, { label: "English", value: "en" }, { label: "Português", value: "pt" }],
 };
 

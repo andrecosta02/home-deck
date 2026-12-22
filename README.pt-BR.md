@@ -19,6 +19,7 @@ e dispara rotinas do Alexa via Voice Monkey. Escrito em TypeScript com o SDK ofi
 - **Sensor Tuya**: temperatura, umidade, porta aberta/fechada ou bateria na tecla.
 - **Grupo Tuya**: uma tecla liga/desliga vários dispositivos (portões nunca aparecem).
 - **Brilho Tuya**: brilho ou temperatura da luz em N etapas por toque (depois desliga), ou teclas + / −.
+- **Barra de informações** (Stream Deck Neo, exige Stream Deck 7.6+): até 3 blocos com validade da API, leitura de sensores ou estado de dispositivos.
 - **Idiomas**: inglês ou português (Configurar > Idioma, padrão segue o Stream Deck).
 - **Configurar**: ação que guarda as chaves e a data de validade, sem terminal.
 - Ícones selecionáveis; falhas (sem internet, dispositivo offline, API expirada) aparecem na tecla.

@@ -20,14 +20,14 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const lum = (hex: string) => { const n = parseInt(hex.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
 
 /** Aplica as cores escolhidas em Configurar (ligado / desligado / fundo neutro); o texto ajusta o contraste. */
-function colorsFor(look: Look) {
+export function colorsFor(look: Look) {
   const base = COLORS[look];
   const pick = look === "on" ? settings.colorOn : look === "off" ? settings.colorOff : look === "idle" || look === "unknown" ? settings.colorBg : undefined;
   if (!pick || !HEX.test(pick)) return base;
   return { ...base, bg: pick, fg: lum(pick) > 0.6 ? "#1a1a1a" : "#ffffff" };
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
 function wrap(text: string, max = 11, lines = 2): string[] {
   const words = text.split(/\s+/).filter(Boolean), out: string[] = [];
@@ -40,7 +40,7 @@ function wrap(text: string, max = 11, lines = 2): string[] {
   return out.slice(0, lines);
 }
 
-const FONT = `font-family="Segoe UI, sans-serif"`;
+export const FONT = `font-family="Segoe UI, sans-serif"`;
 
 /** progress (0..1) desenha o anel de "segurar para acionar". */
 export function renderKey(opts: { look: Look; name?: string; sub?: string; progress?: number; icon?: string; big?: string }): string {
