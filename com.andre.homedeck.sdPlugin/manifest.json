@@ -1,0 +1,102 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.andre.homedeck",
+  "Name": "Home Deck",
+  "Version": "0.1.0.0",
+  "Author": "Andre",
+  "Description": "Controla dispositivos e cenas Tuya e aciona gatilhos Voice Monkey.",
+  "Icon": "imgs/plugin",
+  "Category": "Home Deck",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 3,
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Configurar",
+      "UUID": "com.andre.homedeck.setup",
+      "Icon": "imgs/setup",
+      "Tooltip": "Chaves da Tuya e do Voice Monkey, data de validade da API e teste de conexao.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/setup.html",
+      "States": [
+        {
+          "Image": "imgs/setup"
+        }
+      ]
+    },
+    {
+      "Name": "Dispositivo Tuya",
+      "UUID": "com.andre.homedeck.tuya",
+      "Icon": "imgs/tuya",
+      "Tooltip": "Liga/desliga ou aciona (pulso) um dispositivo Tuya.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/tuya.html",
+      "States": [
+        {
+          "Image": "imgs/tuya"
+        }
+      ]
+    },
+    {
+      "Name": "Cena Tuya",
+      "UUID": "com.andre.homedeck.scene",
+      "Icon": "imgs/scene",
+      "Tooltip": "Dispara uma cena (Tap-to-Run) cadastrada na Tuya, ex.: comando de um ventilador IR.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/scene.html",
+      "States": [
+        {
+          "Image": "imgs/scene"
+        }
+      ]
+    },
+    {
+      "Name": "Voice Monkey",
+      "UUID": "com.andre.homedeck.voicemonkey",
+      "Icon": "imgs/voicemonkey",
+      "Tooltip": "Dispara um gatilho de rotina da Alexa via Voice Monkey.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/voicemonkey.html",
+      "States": [
+        {
+          "Image": "imgs/voicemonkey"
+        }
+      ]
+    },
+    {
+      "Name": "Validade da API Tuya",
+      "UUID": "com.andre.homedeck.expiry",
+      "Icon": "imgs/expiry",
+      "Tooltip": "Mostra quantos dias faltam para expirar o acesso a API da Tuya.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/expiry.html",
+      "States": [
+        {
+          "Image": "imgs/expiry"
+        }
+      ]
+    }
+  ]
+}

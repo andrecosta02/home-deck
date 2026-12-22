@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head lang="pt-BR">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Cena">
+    <sdpi-select setting="sceneId" datasource="getScenes" loading="Carregando..." placeholder="Escolha uma cena"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Ícone">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Carregando..." default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Segurar">
+    <sdpi-select setting="hold" default="no">
+      <option value="no">Não, um toque aciona</option>
+      <option value="yes">Sim, apertar e segurar para acionar</option>
+    </sdpi-select>
+  </sdpi-item>
+</body>
+</html>

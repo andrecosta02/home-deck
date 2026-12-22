@@ -1,0 +1,26 @@
+{
+  "name": "home-deck",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-secrets.mjs",
+    "devices": "node scripts/list-devices.mjs",
+    "toggle": "node scripts/toggle.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "typecheck": "tsc -p .",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.8"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.7",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

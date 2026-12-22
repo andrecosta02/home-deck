@@ -1,0 +1,47 @@
+import { ICONS } from "./icons.js";
+
+export type Look = "on" | "off" | "offline" | "error" | "unknown" | "busy" | "ok" | "warn" | "danger";
+
+const COLORS: Record<Look, { bg: string; fg: string; icon: string }> = {
+  on:      { bg: "#1f6f3a", fg: "#ffffff", icon: "●" },
+  off:     { bg: "#2b2b2b", fg: "#c8c8c8", icon: "○" },
+  offline: { bg: "#4a1d1d", fg: "#ffb3b3", icon: "⊘" },
+  error:   { bg: "#7a4a00", fg: "#ffe0a3", icon: "!" },
+  unknown: { bg: "#2b2b2b", fg: "#c8c8c8", icon: "?" },
+  busy:    { bg: "#1d3a5c", fg: "#ffffff", icon: "…" },
+  ok:      { bg: "#1f6f3a", fg: "#ffffff", icon: "✓" },
+  warn:    { bg: "#8a6d00", fg: "#ffffff", icon: "!" },
+  danger:  { bg: "#8a1c1c", fg: "#ffffff", icon: "✕" },
+};
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+
+function wrap(text: string, max = 11, lines = 2): string[] {
+  const words = text.split(/\s+/).filter(Boolean), out: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length <= max) cur = (cur + " " + w).trim();
+    else { if (cur) out.push(cur); cur = w.slice(0, max); }
+  }
+  if (cur) out.push(cur);
+  return out.slice(0, lines);
+}
+
+const FONT = `font-family="Segoe UI, sans-serif"`;
+
+/** progress (0..1) desenha o anel de "segurar para acionar". */
+export function renderKey(opts: { look: Look; name?: string; sub?: string; progress?: number; icon?: string }): string {
+  const c = COLORS[opts.look];
+  const name = wrap(opts.name ?? "").map((l, i) =>
+    `<text x="72" y="${92 + i * 18}" text-anchor="middle" ${FONT} font-size="16" font-weight="600" fill="${c.fg}">${esc(l)}</text>`).join("");
+  const sub = opts.sub
+    ? `<text x="72" y="134" text-anchor="middle" ${FONT} font-size="14" fill="${c.fg}" opacity="0.9">${esc(opts.sub)}</text>` : "";
+  const ring = opts.progress && opts.progress > 0
+    ? `<circle cx="72" cy="72" r="64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * 64 * Math.min(opts.progress, 1)).toFixed(1)} 999" transform="rotate(-90 72 72)"/>` : "";
+  const ic = opts.icon ? ICONS[opts.icon] : undefined;
+  const glyph = ic
+    ? `<g transform="translate(42 10) scale(2.5)" fill="none" stroke="${c.fg}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ic.svg}</g>`
+    : `<text x="72" y="58" text-anchor="middle" ${FONT} font-size="44" fill="${c.fg}">${c.icon}</text>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" rx="14" fill="${c.bg}"/>${glyph}${name}${sub}${ring}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}

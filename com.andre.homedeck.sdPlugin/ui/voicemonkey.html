@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head lang="pt-BR">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Nome na tecla">
+    <sdpi-textfield setting="label" placeholder="Ex.: Em reunião"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="ID do gatilho">
+    <sdpi-textfield setting="device" placeholder="ID do Routine Trigger (console Voice Monkey)"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Ícone">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Carregando..." default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Segurar">
+    <sdpi-select setting="hold" default="no">
+      <option value="no">Não, um toque aciona</option>
+      <option value="yes">Sim, apertar e segurar para acionar</option>
+    </sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p>O token fica cifrado no seu usuário do Windows (configure na ação <b>Configurar</b>), não aqui.</p>
+  </sdpi-item>
+</body>
+</html>

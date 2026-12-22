@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head lang="pt-BR">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+  <style>
+    .st { font-size: 12px; opacity: .85; margin: 2px 0 0; }
+    .ok { color: #6fd08c; } .no { color: #ffb86b; } .err { color: #ff8a8a; }
+    select { width: 100%; }
+  </style>
+</head>
+<body>
+  <sdpi-item label="Data center">
+    <select id="endpoint">
+      <option value="https://openapi.tuyaus.com">Western America (tuyaus)</option>
+      <option value="https://openapi.tuyaue.com">Eastern America (tuyaue)</option>
+      <option value="https://openapi.tuyaeu.com">Central Europe (tuyaeu)</option>
+      <option value="https://openapi-weaz.tuyaeu.com">Western Europe</option>
+      <option value="https://openapi.tuyacn.com">China (tuyacn)</option>
+      <option value="https://openapi.tuyain.com">India (tuyain)</option>
+      <option value="https://openapi-sg.iotbing.com">Singapore</option>
+    </select>
+  </sdpi-item>
+  <sdpi-item label="Access ID">
+    <sdpi-textfield id="accessId" placeholder="Access ID / Client ID"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Access Secret">
+    <sdpi-password id="accessSecret" placeholder="Access Secret"></sdpi-password>
+  </sdpi-item>
+  <sdpi-item label="Token Voice Monkey">
+    <sdpi-password id="token" placeholder="Token v3 (opcional)"></sdpi-password>
+  </sdpi-item>
+  <sdpi-item label="">
+    <sdpi-button id="save">Salvar chaves</sdpi-button>
+    <sdpi-button id="test">Testar conexão</sdpi-button>
+  </sdpi-item>
+  <sdpi-item label="">
+    <div id="status" class="st">Campos vazios mantêm o valor já salvo.</div>
+  </sdpi-item>
+
+  <hr />
+  <sdpi-item label="API vence em">
+    <sdpi-calendar type="date" setting="expiryDate" global></sdpi-calendar>
+  </sdpi-item>
+  <sdpi-item label="Avisar (dias)">
+    <sdpi-textfield setting="warnDays" placeholder="15" global></sdpi-textfield>
+  </sdpi-item>
+
+  <script>
+    const { streamDeckClient: c } = SDPIComponents;
+    const $ = (id) => document.getElementById(id);
+    const ask = async (payload) => {
+      const r = await c.get("sendToPlugin", "sendToPropertyInspector", (m) => m.payload?.event === payload.event, payload);
+      return r.payload ?? r;
+    };
+    const say = (msg, cls = "") => { $("status").className = "st " + cls; $("status").textContent = msg; };
+    const mark = (st) => {
+      if (st.endpoint) $("endpoint").value = st.endpoint;
+      $("accessId").placeholder = st.hasId ? "✔ salvo (deixe vazio para manter)" : "Access ID / Client ID";
+      $("accessSecret").placeholder = st.hasSecret ? "✔ salvo (deixe vazio para manter)" : "Access Secret";
+      $("token").placeholder = st.hasToken ? "✔ salvo (deixe vazio para manter)" : "Token v3 (opcional)";
+    };
+    ask({ event: "getSecretsStatus" }).then(mark).catch((e) => say("Não consegui falar com o plugin: " + e, "err"));
+
+    $("save").addEventListener("click", async () => {
+      say("Salvando...");
+      const r = await ask({ event: "saveSecrets", endpoint: $("endpoint").value, accessId: $("accessId").value, accessSecret: $("accessSecret").value, token: $("token").value });
+      if (r.ok) { $("accessId").value = ""; $("accessSecret").value = ""; $("token").value = ""; mark(r); }
+      say(r.message, r.ok ? "ok" : "err");
+    });
+    $("test").addEventListener("click", async () => {
+      say("Testando...");
+      const r = await ask({ event: "testConnection" });
+      say(r.message, r.ok ? "ok" : "err");
+    });
+  </script>
+</body>
+</html>
