@@ -1,64 +1,67 @@
 # Home Deck
 
-Plugin para Elgato Stream Deck (testado no Neo) que controla dispositivos Tuya pela nuvem
-e dispara rotinas do Alexa via Voice Monkey. Escrito em TypeScript com o SDK oficial.
+🇬🇧 English · 🇧🇷 [Português](README.pt-BR.md)
 
-## Recursos
+An Elgato Stream Deck plugin (tested on the Neo) that controls Tuya devices through the Tuya Cloud
+and triggers Alexa routines through Voice Monkey. Written in TypeScript with the official SDK.
 
-- **Dispositivo Tuya**: lista os dispositivos da sua conta (nomes do app) e liga/desliga.
-  Dispositivos com vários canais (interruptores) aparecem como "Dispositivo - Canal".
-  O ícone da tecla mostra o estado.
-- **Pulso**: para módulos de contato seco (portão). Liga, espera e desliga, sem nunca repetir o comando.
-- **Segurar para acionar**: opção por tecla (~1 s, com anel de progresso). Padrão "sim" no modo pulso.
-- **Cena Tuya** (Tap-to-Run): dispara cenas, útil para controles IR.
-- **Voice Monkey**: aciona um gatilho para a Alexa (ex.: aviso de reunião).
-- **Validade da API**: mostra "expira em N dias" e avisa antes do vencimento do IoT Core (data digitada por você).
-- **Configurar**: ação que guarda as chaves e a data de validade, sem terminal.
-- Ícones selecionáveis; falhas (sem internet, dispositivo offline, API expirada) aparecem na tecla.
+## Features
 
-## Requisitos
+- **Tuya device**: lists the devices on your account (names as shown in the app) and toggles them.
+  Multi-channel devices (wall switches) appear as "Device - Channel". The key icon shows the state.
+- **Pulse**: for dry-contact modules (gate openers). Turns on, waits, turns off, and never retries the command.
+- **Hold to activate**: per-key option (~1 s, with a progress ring). Defaults to "yes" in pulse mode.
+- **Tuya scene** (Tap-to-Run): triggers scenes, handy for IR remotes.
+- **Voice Monkey**: fires a trigger for Alexa (e.g. a "in a meeting" notice).
+- **API validity**: shows "expires in N days" and warns before the IoT Core subscription runs out (you type the date).
+- **Setup**: an action that stores keys and the expiry date, with no terminal needed.
+- Selectable icons. Failures (no internet, offline device, expired API) are shown on the key.
 
-- Windows, Stream Deck 7.1 ou superior, Node.js 24+ (só para desenvolver).
-- Projeto no [Tuya IoT Platform](https://iot.tuya.com) com a conta do app vinculada
-  (Devices > Link App Account) e o serviço IoT Core ativo.
-- Opcional: conta no [Voice Monkey](https://voicemonkey.io) (API v3).
+## Requirements
 
-## Instalação
+- Windows, Stream Deck 7.1 or newer, Node.js 24+ (development only).
+- A project on the [Tuya IoT Platform](https://iot.tuya.com) with your app account linked
+  (Devices > Link App Account) and the IoT Core service enabled.
+- Optional: a [Voice Monkey](https://voicemonkey.io) account (API v3).
 
-1. Baixe `com.andre.homedeck.streamDeckPlugin` (ou gere com `npm run build` e `npx streamdeck pack com.andre.homedeck.sdPlugin`).
-2. Dê dois cliques no arquivo e confirme no Stream Deck.
-3. Arraste **Configurar** para uma tecla e informe: data center, Access ID, Access Secret
-   (e o token do Voice Monkey, se usar). Use **Testar conexão**.
-4. Arraste as demais ações e escolha dispositivo, cena ou gatilho no painel de cada tecla.
+## Installation
 
-## Segurança
+1. Download `com.andre.homedeck.streamDeckPlugin` (or build it with `npm run build` and `npx streamdeck pack com.andre.homedeck.sdPlugin`).
+2. Double-click the file and confirm in Stream Deck.
+3. Drag **Setup** (Configurar) onto a key and enter: data center, Access ID, Access Secret
+   (and the Voice Monkey token, if you use it). Use **Test connection**.
+4. Drag the other actions and pick the device, scene or trigger in each key's inspector.
 
-- As chaves **não ficam no código, no Git nem no perfil do Stream Deck**.
-  São cifradas com DPAPI (usuário atual do Windows) em `%APPDATA%\HomeDeck\secrets.dat`.
-- O painel de configuração nunca recebe os valores salvos de volta.
-- Em outro PC ou usuário do Windows é preciso informar as chaves novamente.
-- O plugin não faz consulta periódica constante: o estado é lido ao exibir a tecla e a cada 10 minutos.
+> The plugin UI is currently in Portuguese.
 
-## Desenvolvimento
+## Security
+
+- Keys are **never in the code, in Git or in the Stream Deck profile**.
+  They are encrypted with DPAPI (current Windows user) in `%APPDATA%\HomeDeck\secrets.dat`.
+- The setup panel never receives the saved values back.
+- On another PC or Windows user you must enter the keys again.
+- No constant polling: state is read when a key appears and every 10 minutes.
+
+## Development
 
 ```powershell
 npm install
 npm run typecheck
-npm run build                 # gera com.andre.homedeck.sdPlugin/bin/plugin.js
-npx streamdeck link com.andre.homedeck.sdPlugin   # carrega a pasta no Stream Deck
+npm run build                 # builds com.andre.homedeck.sdPlugin/bin/plugin.js
+npx streamdeck link com.andre.homedeck.sdPlugin   # load the folder in Stream Deck
 npx streamdeck restart com.andre.homedeck
 ```
 
-Scripts úteis: `npm run setup` (chaves pelo terminal), `npm run devices` (lista dispositivos),
-`npm run icons` (regera os ícones).
+Useful scripts: `npm run setup` (keys from the terminal), `npm run devices` (list devices),
+`npm run icons` (regenerate icons).
 
-## Avisos
+## Disclaimer
 
-- Projeto pessoal, sem vínculo com Elgato, Tuya ou Voice Monkey.
-- A assinatura gratuita do IoT Core da Tuya expira e precisa ser estendida no portal
+- Personal project, not affiliated with Elgato, Tuya or Voice Monkey.
+- Tuya's free IoT Core subscription expires and must be extended in the portal
   (Cloud > Cloud Services > IoT Core > Extend Trial Period).
-- Use o modo pulso e o "segurar" em portões e outros acionamentos sensíveis, por sua conta e risco.
+- Use pulse mode and hold-to-activate for gates and other sensitive actuators, at your own risk.
 
-## Licença
+## License
 
 [MIT](LICENSE)
