@@ -1,0 +1,37 @@
+{
+  "Localization": {
+    "Description": "Controla dispositivos e cenas Tuya, lê sensores e aciona gatilhos Voice Monkey.",
+    "com.andre.homedeck.setup": {
+      "Name": "Configurar",
+      "Tooltip": "Chaves da Tuya e do Voice Monkey, idioma, data de validade da API e teste de conexão."
+    },
+    "com.andre.homedeck.tuya": {
+      "Name": "Dispositivo Tuya",
+      "Tooltip": "Liga/desliga ou aciona (pulso, portão) um dispositivo Tuya, com alerta offline e sensor aberto/fechado opcional."
+    },
+    "com.andre.homedeck.group": {
+      "Name": "Grupo Tuya",
+      "Tooltip": "Liga ou desliga vários dispositivos com uma tecla (ex.: um cômodo inteiro)."
+    },
+    "com.andre.homedeck.dimmer": {
+      "Name": "Brilho Tuya",
+      "Tooltip": "Ajusta o brilho ou a temperatura da luz em etapas, ou com teclas + / −."
+    },
+    "com.andre.homedeck.sensor": {
+      "Name": "Sensor Tuya",
+      "Tooltip": "Mostra temperatura, umidade, porta aberta/fechada ou bateria de um sensor Tuya."
+    },
+    "com.andre.homedeck.scene": {
+      "Name": "Cena Tuya",
+      "Tooltip": "Dispara uma cena (Tap-to-Run) da Tuya, ex.: comando de um ventilador IR."
+    },
+    "com.andre.homedeck.voicemonkey": {
+      "Name": "Voice Monkey",
+      "Tooltip": "Dispara um gatilho de rotina da Alexa via Voice Monkey."
+    },
+    "com.andre.homedeck.expiry": {
+      "Name": "Validade da API Tuya",
+      "Tooltip": "Mostra quantos dias faltam para expirar o acesso à API da Tuya."
+    }
+  }
+}

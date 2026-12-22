@@ -1,6 +1,6 @@
 <!doctype html>
 <html>
-<head lang="pt-BR">
+<head lang="en">
   <meta charset="utf-8" />
   <script src="sdpi-components.js"></script>
   <style>
@@ -10,7 +10,7 @@
   </style>
 </head>
 <body>
-  <sdpi-item label="Data center">
+  <sdpi-item label="Data center" data-i18n-label="dataCenter">
     <select id="endpoint">
       <option value="https://openapi.tuyaus.com">Western America (tuyaus)</option>
       <option value="https://openapi.tuyaue.com">Eastern America (tuyaue)</option>
@@ -21,31 +21,66 @@
       <option value="https://openapi-sg.iotbing.com">Singapore</option>
     </select>
   </sdpi-item>
-  <sdpi-item label="Access ID">
-    <sdpi-textfield id="accessId" placeholder="Access ID / Client ID"></sdpi-textfield>
+  <sdpi-item label="Access ID" data-i18n-label="accessId">
+    <sdpi-textfield id="accessId" placeholder="Access ID / Client ID" data-i18n-ph="accessIdPh"></sdpi-textfield>
   </sdpi-item>
-  <sdpi-item label="Access Secret">
+  <sdpi-item label="Access Secret" data-i18n-label="accessSecret">
     <sdpi-password id="accessSecret" placeholder="Access Secret"></sdpi-password>
   </sdpi-item>
-  <sdpi-item label="Token Voice Monkey">
-    <sdpi-password id="token" placeholder="Token v3 (opcional)"></sdpi-password>
+  <sdpi-item label="Voice Monkey token" data-i18n-label="vmToken">
+    <sdpi-password id="token" placeholder="v3 token (optional)" data-i18n-ph="vmTokenPh"></sdpi-password>
   </sdpi-item>
   <sdpi-item label="">
-    <sdpi-button id="save">Salvar chaves</sdpi-button>
-    <sdpi-button id="test">Testar conexão</sdpi-button>
+    <sdpi-button id="save" data-i18n="save">Save keys</sdpi-button>
+    <sdpi-button id="test" data-i18n="test">Test connection</sdpi-button>
   </sdpi-item>
   <sdpi-item label="">
-    <div id="status" class="st">Campos vazios mantêm o valor já salvo.</div>
+    <div id="status" class="st" data-i18n="keepNote">Empty fields keep the saved value.</div>
   </sdpi-item>
 
   <hr />
-  <sdpi-item label="API vence em">
-    <sdpi-calendar type="date" setting="expiryDate" global></sdpi-calendar>
+  <sdpi-item label="Language" data-i18n-label="language">
+    <sdpi-select setting="language" datasource="getLanguages" loading="Loading..." data-i18n-loading="loading" default="auto" global></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Avisar (dias)">
-    <sdpi-textfield setting="warnDays" placeholder="15" global></sdpi-textfield>
+  <sdpi-item label="Check every (min)" data-i18n-label="pollMin">
+    <sdpi-textfield setting="pollMinutes" placeholder="10" global></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="pollNote">How often the plugin reads all devices at once (min. 5). The free Tuya quota is about 26,000 calls per month.</p>
   </sdpi-item>
 
+  <hr />
+  <sdpi-item label="On color" data-i18n-label="colorOn">
+    <sdpi-color setting="colorOn" default="#1f6f3a" global></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="Off color" data-i18n-label="colorOff">
+    <sdpi-color setting="colorOff" default="#2b2b2b" global></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="Background" data-i18n-label="colorBg">
+    <sdpi-color setting="colorBg" default="#2b2b2b" global></sdpi-color>
+  </sdpi-item>
+  <sdpi-item label="">
+    <sdpi-button id="resetColors" data-i18n="resetColors">Reset colors</sdpi-button>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="colorNote">Background is used by idle keys: scenes, Voice Monkey, sensors and gates. Text contrast adjusts automatically.</p>
+  </sdpi-item>
+
+  <hr />
+  <sdpi-item label="API expires on" data-i18n-label="apiExpires">
+    <sdpi-calendar type="date" setting="expiryDate" global></sdpi-calendar>
+  </sdpi-item>
+  <sdpi-item label="Warn (days)" data-i18n-label="warnDays">
+    <sdpi-textfield setting="warnDays" placeholder="15" global></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="">
+    <sdpi-button id="renewed" data-i18n="renewed">I renewed today</sdpi-button>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="renewedNote">Sets the expiry to today + 6 months after you extend the trial in the Tuya portal.</p>
+  </sdpi-item>
+
+  <script src="i18n.js"></script>
   <script>
     const { streamDeckClient: c } = SDPIComponents;
     const $ = (id) => document.getElementById(id);
@@ -54,24 +89,38 @@
       return r.payload ?? r;
     };
     const say = (msg, cls = "") => { $("status").className = "st " + cls; $("status").textContent = msg; };
+    let hasId = false, hasSecret = false, hasToken = false;
     const mark = (st) => {
       if (st.endpoint) $("endpoint").value = st.endpoint;
-      $("accessId").placeholder = st.hasId ? "✔ salvo (deixe vazio para manter)" : "Access ID / Client ID";
-      $("accessSecret").placeholder = st.hasSecret ? "✔ salvo (deixe vazio para manter)" : "Access Secret";
-      $("token").placeholder = st.hasToken ? "✔ salvo (deixe vazio para manter)" : "Token v3 (opcional)";
+      hasId = st.hasId; hasSecret = st.hasSecret; hasToken = st.hasToken;
+      const saved = HD.t("saved");
+      $("accessId").placeholder = hasId ? saved : HD.t("accessIdPh");
+      $("accessSecret").placeholder = hasSecret ? saved : "Access Secret";
+      $("token").placeholder = hasToken ? saved : HD.t("vmTokenPh");
     };
-    ask({ event: "getSecretsStatus" }).then(mark).catch((e) => say("Não consegui falar com o plugin: " + e, "err"));
+    HD.ready.then(() => ask({ event: "getSecretsStatus" }).then(mark).catch((e) => say(HD.t("noPlugin") + e, "err")));
 
     $("save").addEventListener("click", async () => {
-      say("Salvando...");
+      say(HD.t("saving"));
       const r = await ask({ event: "saveSecrets", endpoint: $("endpoint").value, accessId: $("accessId").value, accessSecret: $("accessSecret").value, token: $("token").value });
       if (r.ok) { $("accessId").value = ""; $("accessSecret").value = ""; $("token").value = ""; mark(r); }
       say(r.message, r.ok ? "ok" : "err");
     });
     $("test").addEventListener("click", async () => {
-      say("Testando...");
+      say(HD.t("testing"));
       const r = await ask({ event: "testConnection" });
       say(r.message, r.ok ? "ok" : "err");
+    });
+    $("resetColors").addEventListener("click", async () => {
+      await ask({ event: "resetColors" });
+      const d = { colorOn: "#1f6f3a", colorOff: "#2b2b2b", colorBg: "#2b2b2b" };
+      for (const [k, v] of Object.entries(d)) { const el = document.querySelector(`sdpi-color[setting="${k}"]`); if (el) el.value = v; }
+    });
+    $("renewed").addEventListener("click", async () => {
+      const r = await ask({ event: "renewedToday" });
+      say(r.message, r.ok ? "ok" : "err");
+      const cal = document.querySelector('sdpi-calendar[setting="expiryDate"]');
+      if (cal && r.date) cal.value = r.date;
     });
   </script>
 </body>

@@ -1,21 +1,19 @@
 <!doctype html>
 <html>
-<head lang="pt-BR">
+<head lang="en">
   <meta charset="utf-8" />
   <script src="sdpi-components.js"></script>
 </head>
 <body>
-  <sdpi-item label="Cena">
-    <sdpi-select setting="sceneId" datasource="getScenes" loading="Carregando..." placeholder="Escolha uma cena"></sdpi-select>
+  <sdpi-item label="Scene" data-i18n-label="scene">
+    <sdpi-select setting="sceneId" datasource="getScenes" loading="Loading..." data-i18n-loading="loading" placeholder="Choose a scene" data-i18n-ph="chooseScene"></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Ícone">
-    <sdpi-select setting="icon" datasource="getIcons" loading="Carregando..." default=""></sdpi-select>
+  <sdpi-item label="Icon" data-i18n-label="icon">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Segurar">
-    <sdpi-select setting="hold" default="no">
-      <option value="no">Não, um toque aciona</option>
-      <option value="yes">Sim, apertar e segurar para acionar</option>
-    </sdpi-select>
+  <sdpi-item label="Hold" data-i18n-label="hold">
+    <sdpi-select setting="hold" datasource="getHold" loading="Loading..." data-i18n-loading="loading" default="no"></sdpi-select>
   </sdpi-item>
+  <script src="i18n.js"></script>
 </body>
 </html>

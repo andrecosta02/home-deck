@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head lang="en">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Name" data-i18n-label="name">
+    <sdpi-textfield setting="name" placeholder="E.g.: Living room" data-i18n-ph="groupNamePh"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Devices" data-i18n-label="devices">
+    <sdpi-checkbox-list setting="members" datasource="getGroupDevices" loading="Loading..." data-i18n-loading="loading"></sdpi-checkbox-list>
+  </sdpi-item>
+  <sdpi-item label="Icon" data-i18n-label="icon">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Hold" data-i18n-label="hold">
+    <sdpi-select setting="hold" datasource="getHold" loading="Loading..." data-i18n-loading="loading" default="no"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="groupNote">Turns everything off if any item is on; otherwise turns everything on. Gates are never listed.</p>
+  </sdpi-item>
+  <script src="i18n.js"></script>
+</body>
+</html>

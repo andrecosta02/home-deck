@@ -1,28 +1,31 @@
 <!doctype html>
 <html>
-<head lang="pt-BR">
+<head lang="en">
   <meta charset="utf-8" />
   <script src="sdpi-components.js"></script>
 </head>
 <body>
-  <sdpi-item label="Dispositivo">
-    <sdpi-select setting="deviceId" datasource="getDevices" loading="Carregando..." placeholder="Escolha um dispositivo"></sdpi-select>
+  <sdpi-item label="Device" data-i18n-label="device">
+    <sdpi-select setting="deviceId" datasource="getDevices" loading="Loading..." data-i18n-loading="loading" placeholder="Choose a device" data-i18n-ph="chooseDevice"></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Tipo">
-    <sdpi-select setting="mode" default="toggle">
-      <option value="toggle">Liga/desliga (lâmpada, tomada)</option>
-      <option value="pulse">Pulso (portão)</option>
-    </sdpi-select>
+  <sdpi-item label="Type" data-i18n-label="type">
+    <sdpi-select setting="mode" datasource="getTuyaMode" loading="Loading..." data-i18n-loading="loading" default="toggle"></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Ícone">
-    <sdpi-select setting="icon" datasource="getIcons" loading="Carregando..." default=""></sdpi-select>
+  <sdpi-item label="Icon" data-i18n-label="icon">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
   </sdpi-item>
-  <sdpi-item label="Segurar">
-    <sdpi-select setting="hold" default="">
-      <option value="">Automático (sim no portão, não nos demais)</option>
-      <option value="yes">Sim, apertar e segurar para acionar</option>
-      <option value="no">Não, um toque aciona</option>
-    </sdpi-select>
+  <sdpi-item label="Hold" data-i18n-label="hold">
+    <sdpi-select setting="hold" datasource="getHoldAuto" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
   </sdpi-item>
+  <sdpi-item label="Offline alert" data-i18n-label="alert">
+    <sdpi-select setting="alert" datasource="getAlert" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Open/closed sensor" data-i18n-label="gateSensor">
+    <sdpi-select setting="sensorId" datasource="getGateSensors" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="gateNote">Gates only: pick the contact sensor that reports open/closed.</p>
+  </sdpi-item>
+  <script src="i18n.js"></script>
 </body>
 </html>

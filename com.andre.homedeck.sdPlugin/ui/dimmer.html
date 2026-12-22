@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head lang="en">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Light" data-i18n-label="light">
+    <sdpi-select setting="deviceId" datasource="getLights" loading="Loading..." data-i18n-loading="loading" placeholder="Choose a light" data-i18n-ph="chooseLight"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Adjust" data-i18n-label="adjust">
+    <sdpi-select setting="property" datasource="getProperty" loading="Loading..." data-i18n-loading="loading" default="brightness"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Mode" data-i18n-label="mode">
+    <sdpi-select setting="mode" datasource="getDimMode" loading="Loading..." data-i18n-loading="loading" default="steps"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Steps" data-i18n-label="steps">
+    <sdpi-textfield setting="steps" placeholder="5"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Step size (%)" data-i18n-label="stepSize">
+    <sdpi-textfield setting="stepPct" placeholder="10"></sdpi-textfield>
+  </sdpi-item>
+  <sdpi-item label="Icon" data-i18n-label="icon">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="dimNote">Steps: with 5 steps each tap goes 20%, 40%… 100%, then off. Use two keys (+ and −) for the other modes.</p>
+  </sdpi-item>
+  <script src="i18n.js"></script>
+</body>
+</html>

@@ -1,6 +1,10 @@
 import { TuyaCloud, TuyaError } from "../../lib/tuya.mjs";
 import { health } from "../core/health.js";
-import { ProviderError, type DeviceInfo, type DeviceProvider, type DeviceState, type SceneInfo, type SceneProvider } from "./provider.js";
+import { t } from "../core/i18n.js";
+import {
+  ProviderError, type DeviceInfo, type DeviceProvider, type DeviceState, type DeviceStatus, type NumSpec,
+  type RawDevice, type SceneInfo, type SceneProvider,
+} from "./provider.js";
 
 const SWITCH_RE = /^switch(_led|_\d+)?$/;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -9,14 +13,14 @@ function translate(e: unknown): ProviderError {
   if (e instanceof ProviderError) return e;
   if (e instanceof TuyaError) {
     const c = String(e.code);
-    if (c === "28841002") { health.setExpired(true); return new ProviderError("expired", "API expirada"); }
-    if (c === "NETWORK") return new ProviderError("network", "Sem internet");
-    if (c === "1106") return new ProviderError("permission", "Sem permissao");
-    if (/quota/i.test(e.message)) return new ProviderError("quota", "Cota esgotada");
+    if (c === "28841002") { health.setExpired(true); return new ProviderError("expired", t("expired")); }
+    if (c === "NETWORK") return new ProviderError("network", t("noNet"));
+    if (c === "1106") return new ProviderError("permission", t("noPerm"));
+    if (/quota/i.test(e.message)) return new ProviderError("quota", t("quota"));
     return new ProviderError("other", e.message);
   }
   const msg = e instanceof Error ? e.message : String(e);
-  if (/Segredos nao configurados/i.test(msg)) return new ProviderError("secrets", "Configurar chaves");
+  if (/Segredos nao configurados/i.test(msg)) return new ProviderError("secrets", t("cfgKeys"));
   return new ProviderError("other", msg);
 }
 
@@ -46,6 +50,36 @@ export class TuyaCloudProvider implements DeviceProvider, SceneProvider {
       }
       return out;
     });
+  }
+
+  getAll(): Promise<RawDevice[]> {
+    return this.#run(async (a) => (await a.listDevices()).map((d: any) => ({
+      id: d.id, name: String(d.name ?? ""), category: String(d.category ?? ""), online: !!d.online,
+      status: Object.fromEntries(((d.status ?? []) as any[]).map((s) => [s.code, s.value])),
+    })));
+  }
+
+  getStatus(id: string): Promise<DeviceStatus> {
+    return this.#run(async (a) => {
+      const d = await a.getDevice(id);
+      return { online: !!d.online, status: Object.fromEntries(((d.status ?? []) as any[]).map((s) => [s.code, s.value])) };
+    });
+  }
+
+  #specs = new Map<string, Record<string, NumSpec>>();
+  async getSpecs(id: string): Promise<Record<string, NumSpec>> {
+    const hit = this.#specs.get(id);
+    if (hit) return hit;
+    const s = await this.#run((a) => a.getSpecs(id));
+    this.#specs.set(id, s);
+    return s;
+  }
+
+  async setSwitches(id: string, items: { code: string; on: boolean }[]) {
+    await this.#run((a) => a.sendCommands(id, items.map((i) => ({ code: i.code, value: i.on }))));
+  }
+  async sendCommands(id: string, commands: { code: string; value: unknown }[]) {
+    await this.#run((a) => a.sendCommands(id, commands));
   }
 
   listScenes(): Promise<SceneInfo[]> { return this.#run((a) => a.listScenes()); }

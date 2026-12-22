@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head lang="en">
+  <meta charset="utf-8" />
+  <script src="sdpi-components.js"></script>
+</head>
+<body>
+  <sdpi-item label="Sensor" data-i18n-label="sensor">
+    <sdpi-select setting="deviceId" datasource="getSensors" loading="Loading..." data-i18n-loading="loading" placeholder="Choose a sensor" data-i18n-ph="chooseSensor"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Show" data-i18n-label="show">
+    <sdpi-select setting="show" datasource="getShow" loading="Loading..." data-i18n-loading="loading" default="auto"></sdpi-select>
+  </sdpi-item>
+  <sdpi-item label="Icon" data-i18n-label="icon">
+    <sdpi-select setting="icon" datasource="getIcons" loading="Loading..." data-i18n-loading="loading" default=""></sdpi-select>
+  </sdpi-item>
+  <sdpi-item>
+    <p data-i18n="sensorNote">Updated every few minutes together with all other keys; tap the key to refresh now.</p>
+  </sdpi-item>
+  <script src="i18n.js"></script>
+</body>
+</html>

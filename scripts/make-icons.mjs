@@ -37,6 +37,9 @@ const sets = {
   "scene": [[90, 50, 140], "dot"],
   "setup": [[60, 60, 60], "plus"],
   "expiry": [[138, 109, 0], "plus"],
+  "group": [[31, 111, 58], "plus"],
+  "dimmer": [[170, 120, 20], "ring"],
+  "sensor": [[20, 100, 120], "dot"],
 };
 for (const [name, [bg, glyph]] of Object.entries(sets)) {
   writeFileSync(join(OUT, `${name}.png`), png(name === "plugin" ? 256 : 72, bg, glyph));

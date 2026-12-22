@@ -3,11 +3,14 @@ import streamDeck, {
   type DidReceiveSettingsEvent, type KeyAction, type KeyDownEvent, type KeyUpEvent,
   type SendToPluginEvent, type WillAppearEvent, type WillDisappearEvent,
 } from "@elgato/streamdeck";
-import { iconItems } from "../core/icons.js";
+import { failLook } from "../core/failure.js";
 import { forget, keyDown, keyUp } from "../core/hold.js";
+import { getLang, onLangChange, t } from "../core/i18n.js";
+import { lastFailure, onSnapshot, put, refreshSnapshot, snap, track, untrack } from "../core/monitor.js";
+import { errorItem, handlePi } from "../core/pi.js";
 import { renderKey, type Look } from "../core/render.js";
+import { isDoorSensor, readDoorOpen } from "../core/sensors.js";
 import { provider } from "../providers/tuya-cloud.js";
-import { ProviderError } from "../providers/provider.js";
 
 export type TuyaSettings = {
   deviceId?: string;
@@ -18,16 +21,19 @@ export type TuyaSettings = {
   mode?: "toggle" | "pulse";
   /** "yes" = segurar para acionar. Padrao: yes no portao, no nos demais. */
   hold?: "yes" | "no";
+  /** Fica vermelha quando o dispositivo esta offline. Padrao: sim no portao, nao nos demais. */
+  alert?: "yes" | "no" | "";
+  /** Portao: dispositivo Tuya (sensor de contato) que informa aberto/fechado. */
+  sensorId?: string;
 };
 
 const HOLD_MS = 1000;
 const PULSE_MS = 500;
-const POLL_MS = 10 * 60 * 1000; // consulta de estado em intervalo longo (cota)
 const GATE_LOCK_MS = 5000;
+const SWITCH_RE = /^switch(_led|_\d+)?$/;
 
-type Known = { on: boolean | null; online: boolean };
-const known = new Map<string, Known>();               // por contexto da tecla
 const visible = new Map<string, KeyAction<TuyaSettings>>();
+const cfg = new Map<string, TuyaSettings>();
 
 /** O menu grava "idDoDispositivo#codigoDoCanal" (ex.: ...#switch_2); sem # = primeiro canal. */
 function target(s: TuyaSettings): { id: string; code?: string } | null {
@@ -37,14 +43,15 @@ function target(s: TuyaSettings): { id: string; code?: string } | null {
 }
 
 const holdRequired = (s: TuyaSettings) => (s.hold || (s.mode === "pulse" ? "yes" : "no")) === "yes";
+const alertOn = (s: TuyaSettings) => (s.alert || (s.mode === "pulse" ? "yes" : "no")) === "yes";
 
 /** Guarda o nome do dispositivo escolhido (o inspector so grava o ID). */
 async function ensureName(a: KeyAction<TuyaSettings>, s: TuyaSettings): Promise<TuyaSettings> {
   if (!s.deviceId || s.nameFor === s.deviceId) return s;
   try {
-    const t = target(s)!;
-    const d = (await provider.listDevices()).find((x) => x.id === t.id);
-    const ch = d?.channels.find((c) => c.code === t.code);
+    const tg = target(s)!;
+    const d = (await provider.listDevices()).find((x) => x.id === tg.id);
+    const ch = d?.channels.find((c) => c.code === tg.code);
     const name = ch?.name ?? d?.name.trim() ?? s.deviceName;
     const next = { ...s, deviceName: name, nameFor: s.deviceId };
     await a.setSettings(next);
@@ -52,48 +59,61 @@ async function ensureName(a: KeyAction<TuyaSettings>, s: TuyaSettings): Promise<
   } catch { return s; }
 }
 
-function failLook(e: unknown): { look: Look; sub: string } {
-  if (e instanceof ProviderError) {
-    if (e.kind === "expired") return { look: "danger", sub: "Expirado" };
-    if (e.kind === "network") return { look: "offline", sub: "Sem internet" };
-    return { look: "error", sub: e.message.slice(0, 14) };
-  }
-  return { look: "error", sub: "Erro" };
+async function draw(a: KeyAction<TuyaSettings>, s: TuyaSettings, look: Look, sub?: string, progress?: number) {
+  await a.setImage(renderKey({ look, name: s.deviceName || t("choose"), sub, progress, icon: s.icon || undefined }));
 }
 
-async function draw(a: KeyAction<TuyaSettings>, s: TuyaSettings, look: Look, sub?: string, progress?: number) {
-  await a.setImage(renderKey({ look, name: s.deviceName || "Escolher", sub, progress, icon: s.icon || undefined }));
+/** Desenha o estado a partir do ultimo ciclo de leitura (sem chamar a API). */
+function paint(a: KeyAction<TuyaSettings>, s: TuyaSettings) {
+  const tg = target(s);
+  if (!tg) return draw(a, s, "unknown", t("setup"));
+  const err = lastFailure();
+  if (err) { const f = failLook(err); return draw(a, s, f.look, f.sub); }
+  const d = snap(tg.id);
+  if (!d) return draw(a, s, "unknown", "?");
+  if (!d.online) return alertOn(s) ? draw(a, s, "danger", t("offline").toUpperCase()) : draw(a, s, "offline", t("offline"));
+  if (s.mode === "pulse") {
+    const sensor = s.sensorId ? snap(s.sensorId) : undefined;
+    if (sensor) {
+      if (!sensor.online) return draw(a, s, "error", t("sensorOff"));
+      const open = readDoorOpen(sensor.status);
+      if (open !== null) return open ? draw(a, s, "warn", t("open")) : draw(a, s, "idle", t("closed"));
+    }
+    return draw(a, s, "idle", holdRequired(s) ? t("hold") : t("tap"));
+  }
+  const code = tg.code ?? Object.keys(d.status).find((c) => SWITCH_RE.test(c));
+  const on = code && typeof d.status[code] === "boolean" ? (d.status[code] as boolean) : null;
+  return draw(a, s, on === null ? "unknown" : on ? "on" : "off", on === null ? "?" : on ? t("on") : t("off"));
 }
 
 async function refresh(a: KeyAction<TuyaSettings>, s: TuyaSettings) {
-  const tg = target(s);
-  if (!tg) return draw(a, s, "unknown", "Configurar");
-  try {
-    const st = await provider.getState(tg.id, tg.code);
-    known.set(a.id, st);
-    if (!st.online) return draw(a, s, "offline", "Offline");
-    if (s.mode === "pulse") return draw(a, s, "off", holdRequired(s) ? "Segurar" : "Toque");
-    return draw(a, s, st.on === null ? "unknown" : st.on ? "on" : "off", st.on === null ? "?" : st.on ? "Ligado" : "Desligado");
-  } catch (e) { const f = failLook(e); return draw(a, s, f.look, f.sub); }
+  await refreshSnapshot(60_000);   // no maximo 1 chamada para todas as teclas
+  await paint(a, s);
+}
+
+async function readSensor(s: TuyaSettings) {
+  if (!s.sensorId) return;
+  try { put(s.sensorId, await provider.getStatus(s.sensorId)); } catch { /* o ciclo normal mostra a falha */ }
 }
 
 async function trigger(a: KeyAction<TuyaSettings>, s: TuyaSettings) {
   const tg = target(s);
-  if (!tg) return draw(a, s, "unknown", "Configurar");
-  await draw(a, s, "busy", "Enviando");
+  if (!tg) return draw(a, s, "unknown", t("setup"));
+  await draw(a, s, "busy", t("sending"));
   try {
     if (s.mode === "pulse") {
       await provider.pulse(tg.id, PULSE_MS, tg.code);       // sem retry, nunca
-      await draw(a, s, "ok", "Acionado");
-      setTimeout(() => void refresh(a, s), 2500);
+      await draw(a, s, "ok", t("triggered"));
+      if (s.sensorId) { setTimeout(() => void readSensor(s), 4000); setTimeout(() => void readSensor(s), 15000); }
+      else setTimeout(() => void paint(a, s), 2500);
     } else {
-      const cur = known.get(a.id) ?? (await provider.getState(tg.id, tg.code));
-      if (!cur.online) return draw(a, s, "offline", "Offline");
+      const cur = await provider.getState(tg.id, tg.code);
+      if (!cur.online) { put(tg.id, { online: false, status: snap(tg.id)?.status ?? {} }); return; }
       const next = !(cur.on ?? false);
       await provider.setSwitch(tg.id, next, tg.code);
-      known.set(a.id, { online: true, on: next });
-      await draw(a, s, next ? "on" : "off", next ? "Ligado" : "Desligado");
-      setTimeout(() => void refresh(a, s), 3000);       // confirma o estado real
+      const code = tg.code ?? Object.keys(snap(tg.id)?.status ?? {}).find((c) => SWITCH_RE.test(c)) ?? "switch_1";
+      put(tg.id, { online: true, status: { ...(snap(tg.id)?.status ?? {}), [code]: next } });   // mostra ja; confirma abaixo
+      setTimeout(() => void refreshSnapshot(0), 3000);
     }
   } catch (e) {
     streamDeck.logger.error(`tuya: ${e instanceof Error ? e.message : e}`);
@@ -103,53 +123,67 @@ async function trigger(a: KeyAction<TuyaSettings>, s: TuyaSettings) {
   }
 }
 
-setInterval(() => { for (const a of visible.values()) void a.getSettings().then((s) => refresh(a, s)); }, POLL_MS);
+const repaintAll = () => visible.forEach((a, id) => { const s = cfg.get(id); if (s) void paint(a, s); });
+onSnapshot(repaintAll);
+onLangChange(repaintAll);
 
 @action({ UUID: "com.andre.homedeck.tuya" })
 export class TuyaDevice extends SingletonAction<TuyaSettings> {
   override async onWillAppear(ev: WillAppearEvent<TuyaSettings>) {
     if (!ev.action.isKey()) return;
-    visible.set(ev.action.id, ev.action);
+    visible.set(ev.action.id, ev.action); cfg.set(ev.action.id, ev.payload.settings); track(ev.action.id);
     await refresh(ev.action, ev.payload.settings);
   }
   override onWillDisappear(ev: WillDisappearEvent<TuyaSettings>) {
-    visible.delete(ev.action.id); known.delete(ev.action.id); forget(ev.action.id);
+    visible.delete(ev.action.id); cfg.delete(ev.action.id); untrack(ev.action.id); forget(ev.action.id);
   }
   override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<TuyaSettings>) {
-    if (ev.action.isKey()) await refresh(ev.action, await ensureName(ev.action, ev.payload.settings));
+    if (!ev.action.isKey()) return;
+    const s = await ensureName(ev.action, ev.payload.settings);
+    cfg.set(ev.action.id, s);
+    await refresh(ev.action, s);
+    if (s.mode === "pulse" && s.sensorId && !snap(s.sensorId)) void readSensor(s);
   }
   override onKeyDown(ev: KeyDownEvent<TuyaSettings>) {
     if (!ev.action.isKey()) return;
     const a = ev.action, s = ev.payload.settings;
     keyDown(a.id, {
       holdMs: HOLD_MS, required: holdRequired(s), lockMs: s.mode === "pulse" ? GATE_LOCK_MS : 0,
-      onProgress: (p) => void draw(a, s, "busy", "Segure…", p),
-      onCancel: () => void refresh(a, s),
+      onProgress: (p) => void draw(a, s, "busy", t("keepHolding"), p),
+      onCancel: () => void paint(a, s),
       fire: () => trigger(a, s),
     });
   }
   override onKeyUp(ev: KeyUpEvent<TuyaSettings>) {
     if (!ev.action.isKey()) return;
     const a = ev.action, s = ev.payload.settings;
-    keyUp(a.id, () => void refresh(a, s));
+    keyUp(a.id, () => void paint(a, s));
   }
-  /** O inspector pede a lista de dispositivos (menu suspenso). */
+  /** O inspector pede listas (dispositivos, sensores, icones...). */
   override async onSendToPlugin(ev: SendToPluginEvent<any, TuyaSettings>) {
-    if ((ev.payload as any)?.event === "getIcons") return void (await streamDeck.ui.sendToPropertyInspector({ event: "getIcons", items: iconItems() }));
-    if ((ev.payload as any)?.event !== "getDevices") return;
-    try {
-      const list = (await provider.listDevices()).sort((x, y) => x.name.localeCompare(y.name, "pt-BR"));
-      await streamDeck.ui.sendToPropertyInspector({
-        event: "getDevices",
-        items: list.flatMap((d) => {
-          const off = d.online ? "" : " (offline)";
-          if (d.channels.length <= 1) return [{ label: `${d.name.trim()}${off}`, value: d.channels[0] ? `${d.id}#${d.channels[0].code}` : d.id }];
-          return d.channels.map((c) => ({ label: `${d.name.trim()} - ${c.name ?? c.code}${off}`, value: `${d.id}#${c.code}` }));
-        }),
-      });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      await streamDeck.ui.sendToPropertyInspector({ event: "getDevices", items: [{ label: `Erro: ${msg}`, value: "", disabled: true }] });
+    if (await handlePi(ev)) return;
+    const e = (ev.payload as any)?.event;
+    const collator = getLang() === "pt" ? "pt-BR" : "en";
+    if (e === "getDevices") {
+      try {
+        const list = (await provider.listDevices()).sort((x, y) => x.name.localeCompare(y.name, collator));
+        await streamDeck.ui.sendToPropertyInspector({
+          event: "getDevices",
+          items: list.flatMap((d) => {
+            const off = d.online ? "" : t("offlineTag");
+            if (d.channels.length <= 1) return [{ label: `${d.name.trim()}${off}`, value: d.channels[0] ? `${d.id}#${d.channels[0].code}` : d.id }];
+            return d.channels.map((c) => ({ label: `${d.name.trim()} - ${c.name ?? c.code}${off}`, value: `${d.id}#${c.code}` }));
+          }),
+        });
+      } catch (err) { await streamDeck.ui.sendToPropertyInspector({ event: "getDevices", items: errorItem(err) }); }
+    } else if (e === "getGateSensors") {
+      try {
+        const list = (await provider.getAll()).filter((d) => isDoorSensor(d.status)).sort((x, y) => x.name.localeCompare(y.name, collator));
+        await streamDeck.ui.sendToPropertyInspector({
+          event: "getGateSensors",
+          items: [{ label: t("noSensor"), value: "" }, ...list.map((d) => ({ label: d.name.trim(), value: d.id }))],
+        });
+      } catch (err) { await streamDeck.ui.sendToPropertyInspector({ event: "getGateSensors", items: errorItem(err) }); }
     }
   }
 }

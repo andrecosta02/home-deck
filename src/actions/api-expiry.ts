@@ -1,18 +1,15 @@
-import streamDeck, {
+import {
   action, SingletonAction,
-  type KeyAction, type WillAppearEvent, type WillDisappearEvent,
+  type KeyAction, type SendToPluginEvent, type WillAppearEvent, type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { health } from "../core/health.js";
+import { onLangChange, t } from "../core/i18n.js";
+import { handlePi } from "../core/pi.js";
 import { renderKey } from "../core/render.js";
+import { onGlobal, settings } from "../core/settings.js";
 
-/** Guardado nas configuracoes globais (nao e segredo); editado na acao "Configurar". */
-export type GlobalSettings = {
-  expiryDate?: string;
-  warnDays?: string | number;
-};
-
-const visible = new Map<string, KeyAction<Record<string, never>>>();
-let current: GlobalSettings = {};
+type K = KeyAction<Record<string, never>>;
+const visible = new Map<string, K>();
 
 function daysLeft(date: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim());
@@ -21,31 +18,32 @@ function daysLeft(date: string): number | null {
   return Math.ceil((end - Date.now()) / 86_400_000);
 }
 
-function draw(a: KeyAction<Record<string, never>>) {
-  const name = "API Tuya";
+function draw(a: K) {
+  const name = t("apiName");
   const icon = "bell";
-  if (health.expired) return a.setImage(renderKey({ icon, look: "danger", name, sub: "Expirado" }));
-  if (!current.expiryDate) return a.setImage(renderKey({ icon, look: "unknown", name, sub: "Informar data" }));
-  const d = daysLeft(current.expiryDate);
-  if (d === null) return a.setImage(renderKey({ icon, look: "error", name, sub: "Data invalida" }));
-  if (d < 0) return a.setImage(renderKey({ icon, look: "danger", name, sub: "Expirado" }));
-  const warnN = Number(current.warnDays);
+  if (health.expired) return a.setImage(renderKey({ icon, look: "danger", name, sub: t("expired") }));
+  if (!settings.expiryDate) return a.setImage(renderKey({ icon, look: "unknown", name, sub: t("setDate") }));
+  const d = daysLeft(settings.expiryDate);
+  if (d === null) return a.setImage(renderKey({ icon, look: "error", name, sub: t("badDate") }));
+  if (d < 0) return a.setImage(renderKey({ icon, look: "danger", name, sub: t("expired") }));
+  const warnN = Number(settings.warnDays);
   const warn = (Number.isFinite(warnN) && warnN > 0 ? warnN : 15) >= d;
-  return a.setImage(renderKey({ icon, look: warn ? "warn" : "ok", name, sub: d === 1 ? "expira em 1 dia" : `expira em ${d} dias` }));
+  return a.setImage(renderKey({ icon, look: warn ? "warn" : "ok", name, sub: d === 1 ? t("daysLeft1") : t("daysLeftN", { n: d }) }));
 }
 
 const redrawAll = () => visible.forEach((a) => void draw(a));
 health.onChange(redrawAll);
+onGlobal(redrawAll);
+onLangChange(redrawAll);
 setInterval(redrawAll, 60 * 60 * 1000);
-streamDeck.settings.onDidReceiveGlobalSettings<GlobalSettings>((ev) => { current = ev.settings ?? {}; redrawAll(); });
 
 @action({ UUID: "com.andre.homedeck.expiry" })
 export class ApiExpiry extends SingletonAction {
   override async onWillAppear(ev: WillAppearEvent) {
     if (!ev.action.isKey()) return;
-    current = await streamDeck.settings.getGlobalSettings<GlobalSettings>();
-    visible.set(ev.action.id, ev.action as KeyAction<Record<string, never>>);
-    await draw(ev.action as KeyAction<Record<string, never>>);
+    visible.set(ev.action.id, ev.action as K);
+    await draw(ev.action as K);
   }
   override onWillDisappear(ev: WillDisappearEvent) { visible.delete(ev.action.id); }
+  override async onSendToPlugin(ev: SendToPluginEvent<any, Record<string, never>>) { await handlePi(ev); }
 }

@@ -2,9 +2,9 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.andre.homedeck",
   "Name": "Home Deck",
-  "Version": "0.1.0.0",
+  "Version": "0.2.1.0",
   "Author": "Andre",
-  "Description": "Controla dispositivos e cenas Tuya e aciona gatilhos Voice Monkey.",
+  "Description": "Control Tuya devices and scenes, read sensors and trigger Voice Monkey routines.",
   "Icon": "imgs/plugin",
   "Category": "Home Deck",
   "CategoryIcon": "imgs/category",
@@ -24,10 +24,10 @@
   ],
   "Actions": [
     {
-      "Name": "Configurar",
+      "Name": "Setup",
       "UUID": "com.andre.homedeck.setup",
       "Icon": "imgs/setup",
-      "Tooltip": "Chaves da Tuya e do Voice Monkey, data de validade da API e teste de conexao.",
+      "Tooltip": "Tuya and Voice Monkey keys, language, API expiry date and connection test.",
       "Controllers": [
         "Keypad"
       ],
@@ -39,10 +39,10 @@
       ]
     },
     {
-      "Name": "Dispositivo Tuya",
+      "Name": "Tuya Device",
       "UUID": "com.andre.homedeck.tuya",
       "Icon": "imgs/tuya",
-      "Tooltip": "Liga/desliga ou aciona (pulso) um dispositivo Tuya.",
+      "Tooltip": "Toggle or pulse (gate) a Tuya device, with offline alert and optional open/closed sensor.",
       "Controllers": [
         "Keypad"
       ],
@@ -54,10 +54,55 @@
       ]
     },
     {
-      "Name": "Cena Tuya",
+      "Name": "Tuya Group",
+      "UUID": "com.andre.homedeck.group",
+      "Icon": "imgs/group",
+      "Tooltip": "Turn several devices on or off with one key (e.g. a whole room).",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/group.html",
+      "States": [
+        {
+          "Image": "imgs/group"
+        }
+      ]
+    },
+    {
+      "Name": "Tuya Dimmer",
+      "UUID": "com.andre.homedeck.dimmer",
+      "Icon": "imgs/dimmer",
+      "Tooltip": "Adjust a light's brightness or color temperature in steps, or with + / − keys.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/dimmer.html",
+      "States": [
+        {
+          "Image": "imgs/dimmer"
+        }
+      ]
+    },
+    {
+      "Name": "Tuya Sensor",
+      "UUID": "com.andre.homedeck.sensor",
+      "Icon": "imgs/sensor",
+      "Tooltip": "Shows temperature, humidity, door open/closed or battery of a Tuya sensor.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/sensor.html",
+      "States": [
+        {
+          "Image": "imgs/sensor"
+        }
+      ]
+    },
+    {
+      "Name": "Tuya Scene",
       "UUID": "com.andre.homedeck.scene",
       "Icon": "imgs/scene",
-      "Tooltip": "Dispara uma cena (Tap-to-Run) cadastrada na Tuya, ex.: comando de um ventilador IR.",
+      "Tooltip": "Runs a Tap-to-Run scene from Tuya, e.g. an IR fan command.",
       "Controllers": [
         "Keypad"
       ],
@@ -72,7 +117,7 @@
       "Name": "Voice Monkey",
       "UUID": "com.andre.homedeck.voicemonkey",
       "Icon": "imgs/voicemonkey",
-      "Tooltip": "Dispara um gatilho de rotina da Alexa via Voice Monkey.",
+      "Tooltip": "Fires an Alexa routine trigger through Voice Monkey.",
       "Controllers": [
         "Keypad"
       ],
@@ -84,10 +129,10 @@
       ]
     },
     {
-      "Name": "Validade da API Tuya",
+      "Name": "Tuya API Validity",
       "UUID": "com.andre.homedeck.expiry",
       "Icon": "imgs/expiry",
-      "Tooltip": "Mostra quantos dias faltam para expirar o acesso a API da Tuya.",
+      "Tooltip": "Shows how many days are left before Tuya API access expires.",
       "Controllers": [
         "Keypad"
       ],

@@ -14,6 +14,12 @@ e dispara rotinas do Alexa via Voice Monkey. Escrito em TypeScript com o SDK ofi
 - **Cena Tuya** (Tap-to-Run): dispara cenas, útil para controles IR.
 - **Voice Monkey**: aciona um gatilho para a Alexa (ex.: aviso de reunião).
 - **Validade da API**: mostra "expira em N dias" e avisa antes do vencimento do IoT Core (data digitada por você).
+- **Alerta offline**: a tecla fica vermelha quando o dispositivo sai do ar (ligado por padrão no portão).
+- **Portão aberto/fechado**: ligue um sensor de contato à tecla do portão e ela mostra Aberto/Fechado depois de cada pulso.
+- **Sensor Tuya**: temperatura, umidade, porta aberta/fechada ou bateria na tecla.
+- **Grupo Tuya**: uma tecla liga/desliga vários dispositivos (portões nunca aparecem).
+- **Brilho Tuya**: brilho ou temperatura da luz em N etapas por toque (depois desliga), ou teclas + / −.
+- **Idiomas**: inglês ou português (Configurar > Idioma, padrão segue o Stream Deck).
 - **Configurar**: ação que guarda as chaves e a data de validade, sem terminal.
 - Ícones selecionáveis; falhas (sem internet, dispositivo offline, API expirada) aparecem na tecla.
 
@@ -38,7 +44,7 @@ e dispara rotinas do Alexa via Voice Monkey. Escrito em TypeScript com o SDK ofi
   São cifradas com DPAPI (usuário atual do Windows) em `%APPDATA%\HomeDeck\secrets.dat`.
 - O painel de configuração nunca recebe os valores salvos de volta.
 - Em outro PC ou usuário do Windows é preciso informar as chaves novamente.
-- O plugin não faz consulta periódica constante: o estado é lido ao exibir a tecla e a cada 10 minutos.
+- Um único ciclo de leitura: uma chamada lista todos os dispositivos a cada 10 minutos (mín. 5, configurável), compartilhada por todas as teclas, para respeitar a cota gratuita de ~26.000 chamadas/mês.
 
 ## Desenvolvimento
 

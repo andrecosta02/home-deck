@@ -1,18 +1,19 @@
 <!doctype html>
 <html>
-<head lang="pt-BR">
+<head lang="en">
   <meta charset="utf-8" />
   <script src="sdpi-components.js"></script>
 </head>
 <body>
-  <sdpi-item label="API vence em">
+  <sdpi-item label="API expires on" data-i18n-label="apiExpires">
     <sdpi-calendar type="date" setting="expiryDate" global></sdpi-calendar>
   </sdpi-item>
-  <sdpi-item label="Avisar (dias)">
+  <sdpi-item label="Warn (days)" data-i18n-label="warnDays">
     <sdpi-textfield setting="warnDays" placeholder="15" global></sdpi-textfield>
   </sdpi-item>
   <sdpi-item>
-    <p>Data de vencimento do IoT Core no portal da Tuya. Vale para todas as teclas de validade e também pode ser editada na ação Configurar.</p>
+    <p data-i18n="expiryNote">IoT Core expiry date from the Tuya portal. Shared by all validity keys and also editable in the Setup action.</p>
   </sdpi-item>
+  <script src="i18n.js"></script>
 </body>
 </html>

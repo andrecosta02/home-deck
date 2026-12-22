@@ -14,6 +14,12 @@ and triggers Alexa routines through Voice Monkey. Written in TypeScript with the
 - **Tuya scene** (Tap-to-Run): triggers scenes, handy for IR remotes.
 - **Voice Monkey**: fires a trigger for Alexa (e.g. a "in a meeting" notice).
 - **API validity**: shows "expires in N days" and warns before the IoT Core subscription runs out (you type the date).
+- **Offline alert**: a key turns red when its device goes offline (on by default for gates).
+- **Gate open/closed**: link a contact sensor to a gate key and it shows Open/Closed after each pulse.
+- **Tuya sensor**: temperature, humidity, door open/closed or battery on a key.
+- **Tuya group**: one key turns several devices on/off (gates are never listed).
+- **Tuya dimmer**: brightness or color temperature in N steps per tap (then off), or + / − keys.
+- **Languages**: English or Portuguese (Setup > Language, default follows Stream Deck).
 - **Setup**: an action that stores keys and the expiry date, with no terminal needed.
 - Selectable icons. Failures (no internet, offline device, expired API) are shown on the key.
 
@@ -32,15 +38,13 @@ and triggers Alexa routines through Voice Monkey. Written in TypeScript with the
    (and the Voice Monkey token, if you use it). Use **Test connection**.
 4. Drag the other actions and pick the device, scene or trigger in each key's inspector.
 
-> The plugin UI is currently in Portuguese.
-
 ## Security
 
 - Keys are **never in the code, in Git or in the Stream Deck profile**.
   They are encrypted with DPAPI (current Windows user) in `%APPDATA%\HomeDeck\secrets.dat`.
 - The setup panel never receives the saved values back.
 - On another PC or Windows user you must enter the keys again.
-- No constant polling: state is read when a key appears and every 10 minutes.
+- One read cycle: a single call lists every device every 10 minutes (min. 5, configurable), shared by all keys, to respect the free ~26,000 calls/month quota.
 
 ## Development
 
