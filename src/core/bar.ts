@@ -11,13 +11,14 @@ export function renderBar(slots: SlotView[]): string {
   const blocks = slots.map((s, i) => {
     const c = colorsFor(s.look);
     const x = i * (w + GAP), cx = x + w / 2;
-    const label = s.label.length > Math.floor(w / 5) ? s.label.slice(0, Math.floor(w / 5) - 1) + "…" : s.label;
-    const valueSize = s.value.length > 8 ? 13 : s.value.length > 5 ? 16 : 20;
-    const valueY = s.sub ? 32 : 36;
+    const maxCh = Math.floor(w / 6.2);
+    const label = s.label.length > maxCh ? s.label.slice(0, maxCh - 1) + "…" : s.label;
+    const valueSize = s.sub ? (s.value.length > 7 ? 14 : 17) : s.value.length > 9 ? 15 : s.value.length > 6 ? 18 : 23;
+    const valueY = s.sub ? 31 : 37;
     return `<g><rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}" rx="6" fill="${c.bg}"/>`
-      + `<text x="${cx.toFixed(1)}" y="12" text-anchor="middle" ${FONT} font-size="9" fill="${c.fg}" opacity="0.85">${esc(label)}</text>`
+      + `<text x="${cx.toFixed(1)}" y="12" text-anchor="middle" ${FONT} font-size="11" font-weight="600" fill="${c.fg}" opacity="0.9">${esc(label)}</text>`
       + `<text x="${cx.toFixed(1)}" y="${valueY}" text-anchor="middle" ${FONT} font-size="${valueSize}" font-weight="700" fill="${c.fg}">${esc(s.value)}</text>`
-      + (s.sub ? `<text x="${cx.toFixed(1)}" y="45" text-anchor="middle" ${FONT} font-size="8" fill="${c.fg}" opacity="0.9">${esc(s.sub)}</text>` : "")
+      + (s.sub ? `<text x="${cx.toFixed(1)}" y="46" text-anchor="middle" ${FONT} font-size="10" fill="${c.fg}" opacity="0.95">${esc(s.sub)}</text>` : "")
       + `</g>`;
   }).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${H * 2}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#000"/>${blocks}</svg>`;

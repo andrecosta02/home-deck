@@ -20,6 +20,7 @@ export type DimmerSettings = {
   steps?: string | number;
   stepPct?: string | number;
   icon?: string;
+  label?: string;
 };
 
 const SWITCH_RE = /^switch(_led|_\d+)?$/;
@@ -56,7 +57,7 @@ function toRaw(id: string, code: string, pct: number) {
 }
 
 const draw = (a: K, s: DimmerSettings, look: Look, o: { sub?: string; big?: string; name?: string } = {}) =>
-  a.setImage(renderKey({ look, name: o.name ?? (snap(s.deviceId ?? "")?.name.trim() || t("chooseLight")), sub: o.sub, big: o.big, icon: o.big ? undefined : s.icon || "sun" }));
+  a.setImage(renderKey({ look, name: o.name ?? (s.label?.trim() || snap(s.deviceId ?? "")?.name.trim() || t("chooseLight")), sub: o.sub, big: o.big, icon: o.big ? undefined : s.icon || "sun" }));
 
 const propLabel = (s: DimmerSettings) => (isTemp(s) ? t("colorTemp") : t("brightness"));
 const modeMark = (s: DimmerSettings) => (s.mode === "up" ? " +" : s.mode === "down" ? " −" : "");

@@ -29,26 +29,34 @@ export function colorsFor(look: Look) {
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
-function wrap(text: string, max = 11, lines = 2): string[] {
+/** Quebra o nome em ate 2 linhas; se sobrar texto, termina com "…". */
+function wrap(text: string, max = 12, lines = 2): { lines: string[]; cut: boolean } {
   const words = text.split(/\s+/).filter(Boolean), out: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    if ((cur + " " + w).trim().length <= max) cur = (cur + " " + w).trim();
-    else { if (cur) out.push(cur); cur = w.slice(0, max); }
+  let cur = "", cut = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if ((cur + " " + w).trim().length <= max) { cur = (cur + " " + w).trim(); continue; }
+    if (cur) out.push(cur);
+    if (out.length >= lines) { cut = true; cur = ""; break; }
+    cur = w.length > max ? w.slice(0, max) : w;
+    if (w.length > max) cut = true;
   }
-  if (cur) out.push(cur);
-  return out.slice(0, lines);
+  if (cur && out.length < lines) out.push(cur); else if (cur) cut = true;
+  if (cut && out.length) { const l = out[out.length - 1]; out[out.length - 1] = (l.length >= max ? l.slice(0, max - 1) : l) + "…"; }
+  return { lines: out, cut };
 }
 
 export const FONT = `font-family="Segoe UI, sans-serif"`;
 
 /** progress (0..1) desenha o anel de "segurar para acionar". */
-export function renderKey(opts: { look: Look; name?: string; sub?: string; progress?: number; icon?: string; big?: string }): string {
+export function renderKey(opts: { look: Look; name?: string; sub?: string; progress?: number; icon?: string; big?: string; subSize?: number }): string {
   const c = colorsFor(opts.look);
-  const name = wrap(opts.name ?? "").map((l, i) =>
-    `<text x="72" y="${92 + i * 18}" text-anchor="middle" ${FONT} font-size="16" font-weight="600" fill="${c.fg}">${esc(l)}</text>`).join("");
+  const w = wrap(opts.name ?? "");
+  const fs = Math.max(...w.lines.map((l) => l.length), 0) > 11 ? 14 : 16;
+  const name = w.lines.map((l, i) =>
+    `<text x="72" y="${92 + i * 18}" text-anchor="middle" ${FONT} font-size="${fs}" font-weight="600" fill="${c.fg}">${esc(l)}</text>`).join("");
   const sub = opts.sub
-    ? `<text x="72" y="134" text-anchor="middle" ${FONT} font-size="14" fill="${c.fg}" opacity="0.9">${esc(opts.sub)}</text>` : "";
+    ? `<text x="72" y="${opts.subSize && opts.subSize > 14 ? 136 : 134}" text-anchor="middle" ${FONT} font-size="${opts.subSize ?? 14}" fill="${c.fg}" opacity="0.9">${esc(opts.sub)}</text>` : "";
   const ring = opts.progress && opts.progress > 0
     ? `<circle cx="72" cy="72" r="64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * 64 * Math.min(opts.progress, 1)).toFixed(1)} 999" transform="rotate(-90 72 72)"/>` : "";
   const ic = opts.icon ? ICONS[opts.icon] : undefined;

@@ -15,6 +15,7 @@ export type SensorSettings = {
   /** auto | temp | humidity | door | battery */
   show?: string;
   icon?: string;
+  label?: string;
 };
 
 type K = KeyAction<SensorSettings>;
@@ -30,16 +31,16 @@ async function loadScales(id: string) {
   } catch { /* usa a escala padrao do codigo */ }
 }
 
-const draw = (a: K, o: { look: Look; name?: string; sub?: string; big?: string; icon?: string }) => a.setImage(renderKey(o));
+const draw = (a: K, o: { look: Look; name?: string; sub?: string; big?: string; icon?: string; subSize?: number }) => a.setImage(renderKey(o));
 
 /** Desenha a ultima leitura (sem chamar a API). */
 function paint(a: K, s: SensorSettings) {
   if (!s.deviceId) return draw(a, { look: "unknown", name: t("chooseSensor"), sub: t("setup"), icon: s.icon || "thermo" });
   const err = lastFailure();
-  if (err) { const f = failLook(err); return draw(a, { look: f.look, name: snap(s.deviceId)?.name.trim(), sub: f.sub, icon: s.icon || "thermo" }); }
+  if (err) { const f = failLook(err); return draw(a, { look: f.look, name: s.label?.trim() || snap(s.deviceId)?.name.trim(), sub: f.sub, icon: s.icon || "thermo" }); }
   const d = snap(s.deviceId);
   if (!d) return draw(a, { look: "unknown", name: t("chooseSensor"), sub: "?", icon: s.icon || "thermo" });
-  const name = d.name.trim();
+  const name = s.label?.trim() || d.name.trim();
   if (!d.online) return draw(a, { look: "offline", name, sub: t("offline"), icon: s.icon || "thermo" });
 
   const sc = scales.get(d.id) ?? {};
@@ -53,7 +54,7 @@ function paint(a: K, s: SensorSettings) {
     return draw(a, { look: door ? "warn" : lowBat ? "warn" : "idle", name, sub: lowBat ? t("lowBat") : door ? t("open") : t("closed"), icon: s.icon || "door" });
   }
   if (pick === "temp" && temp !== null)
-    return draw(a, { look: lowBat ? "warn" : "idle", name, big: `${temp.toFixed(1)}°`, sub: lowBat ? t("lowBat") : hum !== null ? `${Math.round(hum)}% ${t("humidity")}` : undefined });
+    return draw(a, { look: lowBat ? "warn" : "idle", name, big: `${temp.toFixed(1)}°`, sub: lowBat ? t("lowBat") : hum !== null ? `${Math.round(hum)}% ${t("humidity")}` : undefined, subSize: 19 });
   if (pick === "humidity" && hum !== null)
     return draw(a, { look: lowBat ? "warn" : "idle", name, big: `${Math.round(hum)}%`, sub: lowBat ? t("lowBat") : t("humidity") });
   if (pick === "battery" && (bat.pct !== null || bat.low))

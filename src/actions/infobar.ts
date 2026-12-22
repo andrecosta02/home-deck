@@ -15,9 +15,9 @@ import { provider } from "../providers/tuya-cloud.js";
 
 /** Infobar do Stream Deck Neo (232 x 50): ate 3 blocos, cada um com validade da API, leitura de sensor ou estado de dispositivo. */
 export type InfobarSettings = {
-  slot1Type?: string; slot1Sensor?: string; slot1Device?: string;
-  slot2Type?: string; slot2Sensor?: string; slot2Device?: string;
-  slot3Type?: string; slot3Sensor?: string; slot3Device?: string;
+  slot1Type?: string; slot1Sensor?: string; slot1Device?: string; slot1Label?: string;
+  slot2Type?: string; slot2Sensor?: string; slot2Device?: string; slot2Label?: string;
+  slot3Type?: string; slot3Sensor?: string; slot3Device?: string; slot3Label?: string;
 };
 
 const SWITCH_RE = /^switch(_led|_\d+)?$/;
@@ -50,9 +50,9 @@ async function loadScales(id: string) {
 
 /** Cada bloco: tipo + (sensor ou dispositivo, conforme o tipo). */
 const slotsOf = (s: InfobarSettings) => [
-  { type: s.slot1Type, device: s.slot1Type === "sensor" ? s.slot1Sensor : s.slot1Device },
-  { type: s.slot2Type, device: s.slot2Type === "sensor" ? s.slot2Sensor : s.slot2Device },
-  { type: s.slot3Type, device: s.slot3Type === "sensor" ? s.slot3Sensor : s.slot3Device },
+  { type: s.slot1Type, device: s.slot1Type === "sensor" ? s.slot1Sensor : s.slot1Device, label: s.slot1Label },
+  { type: s.slot2Type, device: s.slot2Type === "sensor" ? s.slot2Sensor : s.slot2Device, label: s.slot2Label },
+  { type: s.slot3Type, device: s.slot3Type === "sensor" ? s.slot3Sensor : s.slot3Device, label: s.slot3Label },
 ].filter((x) => x.type);
 
 function view(type: string, device?: string): SlotView {
@@ -85,7 +85,7 @@ function view(type: string, device?: string): SlotView {
 }
 
 function paint(a: Bar, s: InfobarSettings) {
-  const views = slotsOf(s).map((x) => view(x.type!, x.device));
+  const views = slotsOf(s).map((x) => { const v = view(x.type!, x.device); return x.label?.trim() ? { ...v, label: x.label.trim() } : v; });
   return a.setFeedback({ canvas: renderBar(views) });
 }
 

@@ -16,6 +16,8 @@ export type TuyaSettings = {
   deviceId?: string;
   deviceName?: string;
   nameFor?: string;
+  /** Nome opcional na tecla (no lugar do nome do app). */
+  label?: string;
   icon?: string;
   /** toggle = liga/desliga (lampada, tomada); pulse = portao (liga e desliga em seguida). */
   mode?: "toggle" | "pulse";
@@ -60,7 +62,7 @@ async function ensureName(a: KeyAction<TuyaSettings>, s: TuyaSettings): Promise<
 }
 
 async function draw(a: KeyAction<TuyaSettings>, s: TuyaSettings, look: Look, sub?: string, progress?: number) {
-  await a.setImage(renderKey({ look, name: s.deviceName || t("choose"), sub, progress, icon: s.icon || undefined }));
+  await a.setImage(renderKey({ look, name: s.label?.trim() || s.deviceName || t("choose"), sub, progress, icon: s.icon || undefined }));
 }
 
 /** Desenha o estado a partir do ultimo ciclo de leitura (sem chamar a API). */

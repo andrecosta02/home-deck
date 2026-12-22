@@ -15,6 +15,7 @@ export type SceneSettings = {
   sceneName?: string;
   nameFor?: string;
   icon?: string;
+  label?: string;
   hold?: "yes" | "no";
 };
 
@@ -22,7 +23,7 @@ const HOLD_MS = 1000;
 const live = new Map<string, { a: KeyAction<SceneSettings>; s: SceneSettings }>();
 
 const draw = (a: KeyAction<SceneSettings>, s: SceneSettings, look: Look, sub?: string, progress?: number) =>
-  a.setImage(renderKey({ look, name: s.sceneName || t("chooseScene"), sub, progress, icon: s.icon || "play" }));
+  a.setImage(renderKey({ look, name: s.label?.trim() || s.sceneName || t("chooseScene"), sub, progress, icon: s.icon || "play" }));
 
 const idle = (a: KeyAction<SceneSettings>, s: SceneSettings) =>
   s.sceneId ? draw(a, s, "idle", s.hold === "yes" ? t("hold") : t("tap")) : draw(a, s, "unknown", t("setup"));
